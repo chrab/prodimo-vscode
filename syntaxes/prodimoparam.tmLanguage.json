@@ -27,8 +27,15 @@
             },
             {
                 "include": "#strings"
+            },
+            {
+                "include": "#strings-single"
             }],
     "repository": { 
+		"strings-single": {
+			"name": "string.quoted.single.prodimoparam",
+			"match": "'[^']*'"
+		},
 		"strings": {
 			"name": "string.quoted.double.prodimoparam",
 			"begin": "\"",
