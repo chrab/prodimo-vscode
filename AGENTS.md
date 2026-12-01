@@ -101,6 +101,13 @@ New logic goes into `parsing.ts`, with unit tests.
   not `Initial`) become its children until ` total INIT CPU time`. After that, phases such as
   CHEMISTRY, CONTINUUM RT, SED, LINE TRANSFER, CALC_OPAC, and molecular-cloud steps are top-level.
   `INIT SYS ...` lines after `INIT_HEATCOOL` become children of that section.
+  Before these nodes, `parseLogMessages()` adds `WARNINGS` / `ERRORS` nodes. VS Code sorts the outline
+  by range start, then range end, then name. So these nodes get an empty range at the start of line 0
+  (`atLineStart`), and `INIT` spans line 0 to `INIT END` (`endLine`); this keeps them above `INIT`.
+  The nodes list lines with the upper-case words `WARN`/`WARNING` or `ERROR`. Lines that differ
+  only in numbers are grouped (one child per group, count as detail, at most `MAX_MESSAGE_LINES` = 100
+  lines listed per group), because some logs contain >50 000 identical warnings.
+  `package.json` sets `outline.collapseItems: alwaysCollapse` for `prodimolog`.
 
 The log matching uses exact strings from ProDiMo output, including leading spaces.
 If ProDiMo changes a log message, the matching string here must change too.

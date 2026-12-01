@@ -279,14 +279,24 @@ export function findLineSelectionBlocks(lines: string[]): LineSelectionBlock[] {
 // ---------------------------------------------------------------------------
 
 /** Symbol kind of a log outline node; extension.ts maps it to vscode.SymbolKind. */
-export type LogNodeKind = 'class' | 'method' | 'variable';
+export type LogNodeKind = 'class' | 'method' | 'variable' | 'event' | 'string';
 
-/** One node of the log outline. */
+/**
+ * One node of the log outline.
+ *
+ * VS Code sorts the outline by the start of the range, then by its end, then by name.
+ * `endLine` and `atLineStart` control this order for nodes on the same line.
+ */
 export interface LogNode {
     name: string;
     detail: string;
     kind: LogNodeKind;
+    /** First line of the node; a click on the node jumps here. */
     line: number;
+    /** Last line of the node's range (default: `line`). */
+    endLine?: number;
+    /** True: empty range at the start of `line`, so the node sorts before other nodes on that line. */
+    atLineStart?: boolean;
     children: LogNode[];
 }
 
@@ -393,6 +403,106 @@ export function parseLogOutline(lines: string[]): LogNode[] {
                 nodes.push(node('FINISHED', 'class', line));
             }
         }
+    }
+    // INIT covers the init phase (up to its last section)
+    const lastInitChild = init.children.at(-1);
+    if (lastInitChild) {
+        init.endLine = lastInitChild.line;
+    }
+    return nodes;
+}
+
+// ---------------------------------------------------------------------------
+// Outline: warnings and errors in the ProDiMo log file
+// ---------------------------------------------------------------------------
+
+/** Maximum number of single lines listed under one group of repeated messages. */
+export const MAX_MESSAGE_LINES = 100;
+
+/** Upper-case keywords that mark a log line as a warning or an error (whole words only). */
+const LOG_MESSAGE_TYPES: { name: string; regex: RegExp }[] = [
+    { name: 'WARNINGS', regex: /\b(WARN|WARNING)\b/ },
+    { name: 'ERRORS', regex: /\bERROR\b/ },
+];
+
+/** Numbers (integer, real, exponent with E or D), replaced to group repeated messages. */
+const NUMBER = /[-+]?(\d+\.?\d*|\.\d+)([eEdD][-+]?\d+)?/g;
+
+/** Return the text of a log line for display: leading '*' and spaces removed, spaces collapsed. */
+function messageText(text: string): string {
+    return text.replace(/^[\s*]+/, '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Find the warning and error lines in a ProDiMo log and group repeated messages.
+ *
+ * A line is a warning if it contains the upper-case word WARN or WARNING, and an error if it
+ * contains ERROR. A line with both appears in both lists. Lines whose text differs only in
+ * numbers form one group, e.g. 57346 lines `*** WARNING tauUV(PAH) > tauUV(dust) at <x> <z>`.
+ *
+ * The result has one top node per type that occurs (`WARNINGS`, `ERRORS`), with an empty range
+ * at the start of line 0, so that the outline shows them above `INIT` (which also starts at
+ * line 0). Its detail is the number of lines. Its children are the
+ * groups in order of their first line; a group points to its first line and has the count as
+ * detail. A group with more than one line lists the lines as children (at most maxLines, then
+ * one `… N more` entry).
+ *
+ * @param lines - The lines of the log file.
+ * @param maxLines - Maximum number of lines listed per group.
+ * @returns Zero, one or two top nodes.
+ */
+export function parseLogMessages(lines: string[], maxLines: number = MAX_MESSAGE_LINES): LogNode[] {
+    const nodes: LogNode[] = [];
+    for (const type of LOG_MESSAGE_TYPES) {
+        const groups = new Map<string, number[]>();
+        let total = 0;
+        lines.forEach((text, line) => {
+            if (!type.regex.test(text)) {
+                return;
+            }
+            total++;
+            const key = messageText(text).replace(NUMBER, '#');
+            const group = groups.get(key);
+            if (group) {
+                group.push(line);
+            }
+            else {
+                groups.set(key, [line]);
+            }
+        });
+        if (total === 0) {
+            continue;
+        }
+
+        const top: LogNode = {
+            name: type.name, detail: String(total), kind: 'event', line: 0, atLineStart: true, children: [],
+        };
+        for (const groupLines of groups.values()) {
+            const count = groupLines.length;
+            const group: LogNode = {
+                name: messageText(lines[groupLines[0]]),
+                detail: count > 1 ? `${count}×` : `line ${groupLines[0] + 1}`,
+                kind: 'string',
+                line: groupLines[0],
+                children: [],
+            };
+            if (count > 1) {
+                for (const line of groupLines.slice(0, maxLines)) {
+                    group.children.push({
+                        name: `line ${line + 1}`, detail: messageText(lines[line]),
+                        kind: 'variable', line, children: [],
+                    });
+                }
+                if (count > maxLines) {
+                    group.children.push({
+                        name: `… ${count - maxLines} more`, detail: '',
+                        kind: 'variable', line: groupLines[maxLines], children: [],
+                    });
+                }
+            }
+            top.children.push(group);
+        }
+        nodes.push(top);
     }
     return nodes;
 }

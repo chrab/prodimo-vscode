@@ -41,6 +41,10 @@ For a file with another name, select this mode by hand (click the language name 
 
 If you open a log file produced by ProDiMo VS code will show the "structure" in the outline-view. The file has to have the extension `.log` and `prodimo` needs to be in the filename (e.g. `my_prodimo.log` or just `prodimo.log`); then VS code should automatically use the ProDiMo log file outline provider.
 
+At the top of the outline, the nodes `WARNINGS` and `ERRORS` list all lines with `WARN`/`WARNING` or `ERROR` (upper case). Repeated messages that differ only in numbers are grouped and show how often they occur. Click an entry to jump to the line.
+
+For log files the outline starts collapsed (only the top level is shown). To change this, set `"outline.collapseItems": "alwaysExpand"` for `[prodimolog]` in your settings.
+
 ## Requirements
 
  No particular requirements, I know of.

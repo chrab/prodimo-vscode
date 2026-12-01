@@ -15,6 +15,7 @@ import {
     findSections,
     findLineSelectionBlocks,
     parseLogOutline,
+    parseLogMessages,
     LogNode,
 } from '../../parsing';
 
@@ -229,8 +230,54 @@ describe('parseLogOutline', () => {
         assert.deepEqual(names(heatcool.children), ['INIT SYS HCN_H', 'INIT SYS C+']);
         assert.ok(heatcool.children.every(n => n.kind === 'variable'));
     });
+    test('INIT range covers the init phase, up to INIT END', () => {
+        const initEnd = nodes[0].children.at(-1)!;
+        assert.equal(initEnd.name, 'INIT END');
+        assert.equal(nodes[0].endLine, initEnd.line);
+    });
     test('empty log has only the INIT node', () => {
         assert.deepEqual(names(parseLogOutline([''])), ['INIT']);
+    });
+});
+
+describe('parseLogMessages', () => {
+    const lines = fixtureLines('prodimo.log');
+    const nodes = parseLogMessages(lines);
+    const names = (list: LogNode[]) => list.map(n => n.name);
+
+    test('WARNINGS and ERRORS top nodes at the start of line 0, with the number of lines', () => {
+        assert.deepEqual(nodes.map(n => [n.name, n.detail, n.line, n.atLineStart]), [
+            ['WARNINGS', '4', 0, true],
+            ['ERRORS', '1', 0, true],
+        ]);
+    });
+    test('messages that differ only in numbers are grouped; lower case and plural are ignored', () => {
+        assert.deepEqual(nodes[0].children.map(n => [n.name, n.detail, n.line]), [
+            ['WARNING: SED based on non-iterated T-profile', 'line 12', 11],
+            ['WARNING tauUV(PAH) > tauUV(dust) at 1.23E+01 4.56E-02', '3×', 12],
+        ]);
+    });
+    test('a group lists its lines; a single message has no children', () => {
+        const [single, group] = nodes[0].children;
+        assert.deepEqual(single.children, []);
+        assert.deepEqual(group.children.map(n => [n.name, n.line]), [
+            ['line 13', 12], ['line 14', 13], ['line 15', 14],
+        ]);
+    });
+    test('error line', () => {
+        assert.deepEqual(names(nodes[1].children),
+            ['ERROR: Could not find file: pd1_version3/line_shielding_functions/CH3+/photodissociation_ISRF']);
+        assert.equal(nodes[1].children[0].line, 28);
+    });
+    test("more lines than maxLines: '… N more' entry points to the first line not listed", () => {
+        const group = parseLogMessages(lines, 2)[0].children[1];
+        assert.deepEqual(group.children.map(n => [n.name, n.line]), [
+            ['line 13', 12], ['line 14', 13], ['… 1 more', 14],
+        ]);
+    });
+    test('WARN is a warning; no nodes without warnings or errors', () => {
+        assert.deepEqual(names(parseLogMessages([' WARN: x'])), ['WARNINGS']);
+        assert.deepEqual(parseLogMessages(['all fine', 'warning in lower case']), []);
     });
 });
 

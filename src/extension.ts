@@ -17,6 +17,7 @@ import {
     findSections,
     findLineSelectionBlocks,
     parseLogOutline,
+    parseLogMessages,
 } from './parsing';
 
 
@@ -206,20 +207,29 @@ const LOG_SYMBOL_KIND: Record<LogNodeKind, vscode.SymbolKind> = {
     class: vscode.SymbolKind.Class,
     method: vscode.SymbolKind.Method,
     variable: vscode.SymbolKind.Variable,
+    event: vscode.SymbolKind.Event,
+    string: vscode.SymbolKind.String,
 };
 
-/** Outline for ProDiMo log files. See parseLogOutline() in parsing.ts for the rules. */
+/** Outline for ProDiMo log files. See parseLogMessages() and parseLogOutline() in parsing.ts. */
 class LogDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
     public provideDocumentSymbols(
         document: vscode.TextDocument,
         token: vscode.CancellationToken): vscode.DocumentSymbol[] {
         const toSymbol = (node: LogNode): vscode.DocumentSymbol => {
-            const range = document.lineAt(node.line).range;
-            const symbol = new DocumentSymbol(node.name, node.detail, LOG_SYMBOL_KIND[node.kind], range, range);
+            const lineRange = document.lineAt(node.line).range;
+            let range = new vscode.Range(lineRange.start, document.lineAt(node.endLine ?? node.line).range.end);
+            let selectionRange = lineRange;
+            if (node.atLineStart) {
+                range = selectionRange = new vscode.Range(lineRange.start, lineRange.start);
+            }
+            const symbol = new DocumentSymbol(node.name, node.detail, LOG_SYMBOL_KIND[node.kind], range, selectionRange);
             symbol.children = node.children.map(toSymbol);
             return symbol;
         };
-        return parseLogOutline(documentLines(document)).map(toSymbol);
+        const lines = documentLines(document);
+        // WARNINGS and ERRORS first, then the phases of the run
+        return [...parseLogMessages(lines), ...parseLogOutline(lines)].map(toSymbol);
     }
 };
 
