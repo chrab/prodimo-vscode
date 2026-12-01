@@ -18,6 +18,7 @@ const LINESEL_CONTENT = [
     '1          ! bandSelection',
     "'0 0 0 01' '0 1 1 01'",
     'HCN_H      ! ',
+    'CO2_H      ! custom_m',
     '',
 ].join('\n');
 
@@ -73,6 +74,20 @@ suite('LineSelection.in', () => {
         assert.ok(labels.includes('custom_molecule'), 'custom_molecule missing');
         assert.ok(labels.includes('bandSelection'), 'bandSelection missing');
         assert.ok(!labels.includes('Mstar'), 'Parameter.in key Mstar offered');
+    });
+
+    test('Ctrl+Space on a partly typed name replaces the partial name', async () => {
+        const line = 11; // 'CO2_H      ! custom_m'
+        const text = doc.lineAt(line).text;
+        const position = new vscode.Position(line, text.length);
+        const list = await vscode.commands.executeCommand<vscode.CompletionList>(
+            'vscode.executeCompletionItemProvider', doc.uri, position);
+        const item = list.items.find(i => i.filterText === 'custom_molecule');
+        assert.ok(item, 'custom_molecule missing');
+        const range = item.range as vscode.Range;
+        assert.strictEqual(range.start.character, text.indexOf('custom_m'));
+        assert.strictEqual(range.end.character, text.length);
+        assert.ok(String(item.insertText).startsWith('custom_molecule '));
     });
 
     test('hover on ! mass shows the LineSelection description', async () => {

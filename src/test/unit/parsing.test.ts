@@ -8,6 +8,7 @@ import {
     ParamDb,
     ParamInfo,
     completionMode,
+    nameReplaceRange,
     paramCompletionText,
     paramNameAt,
     hoverMarkdown,
@@ -64,25 +65,59 @@ describe('completionMode', () => {
     test("Ctrl+Space after '!' and only spaces completes names without '!'", () => {
         assert.equal(completionMode('1.0  !  ', 8, 0), 'param');
     });
-    test("Ctrl+Space after '! partialname' completes nothing", () => {
-        assert.equal(completionMode('1.0 ! Mst', 9, 0), 'none');
+    test("Ctrl+Space after '! partialname' completes names", () => {
+        assert.equal(completionMode('1.0 ! Mst', 9, 0), 'param');
+        assert.equal(completionMode('.true.   ! new_', 15, 0), 'param');
+    });
+    test("Ctrl+Space in a name with text after it completes names", () => {
+        assert.equal(completionMode('1.0 ! Mst  [Msun]', 9, 0), 'param');
+    });
+    test('Ctrl+Space in the unit or description completes nothing', () => {
+        assert.equal(completionMode('1.0 ! Mstar [Msun]', 13, 0), 'none');
+        assert.equal(completionMode('1.0 ! Mstar : stellar', 18, 0), 'none');
     });
     test('re-trigger for incomplete completions completes names', () => {
         assert.equal(completionMode('1.0 ! Ms', 8, 2), 'param');
     });
 });
 
+describe('nameReplaceRange', () => {
+    test("partial name after '! '", () => {
+        assert.deepEqual(nameReplaceRange('.true.   ! new_', 15), { start: 11, end: 15, needsSpace: false });
+    });
+    test("partial name directly after '!'", () => {
+        assert.deepEqual(nameReplaceRange('.true.   !new_', 14), { start: 10, end: 14, needsSpace: true });
+    });
+    test('cursor in the middle of a name: the whole name is replaced', () => {
+        assert.deepEqual(nameReplaceRange('1.0 ! Mstar [Msun]', 9), { start: 6, end: 11, needsSpace: false });
+    });
+    test("only spaces after '!': insert at the cursor", () => {
+        assert.deepEqual(nameReplaceRange('1.0  !  ', 8), { start: 8, end: 8, needsSpace: false });
+        assert.deepEqual(nameReplaceRange('1.0  !', 6), { start: 6, end: 6, needsSpace: true });
+    });
+    test("no '!' before the cursor", () => {
+        assert.equal(nameReplaceRange('1.0  ', 5), undefined);
+    });
+    test('cursor in the unit', () => {
+        assert.equal(nameReplaceRange('1.0 ! Mstar [Msun]', 13), undefined);
+    });
+});
+
 describe('paramCompletionText', () => {
     test("with '!' and not at end of line: name only", () => {
-        assert.deepEqual(paramCompletionText('Mstar', MSTAR, true, false),
+        assert.deepEqual(paramCompletionText('Mstar', MSTAR, '! ', false),
             { label: '! Mstar', insertText: '! Mstar ' });
     });
     test('at end of line: unit and description are appended', () => {
-        assert.deepEqual(paramCompletionText('Mstar', MSTAR, false, true),
+        assert.deepEqual(paramCompletionText('Mstar', MSTAR, ' ', true),
             { label: ' Mstar', insertText: ' Mstar    [Msun]    : stellar mass' });
     });
+    test('replacing a partial name: no prefix', () => {
+        assert.deepEqual(paramCompletionText('Mstar', MSTAR, '', false),
+            { label: ' Mstar', insertText: 'Mstar ' });
+    });
     test('null unit and null description are left out', () => {
-        assert.deepEqual(paramCompletionText('flag', NODESC, false, true),
+        assert.deepEqual(paramCompletionText('flag', NODESC, ' ', true),
             { label: ' flag', insertText: ' flag ' });
     });
 });

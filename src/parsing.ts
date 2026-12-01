@@ -29,6 +29,7 @@ export const WIKI_BASE_URL = 'https://prodimowiki.readthedocs.io/en/latest/';
  * - `none`: nothing.
  * - `bool`: only `.true.` / `.false.` (a `.` was typed where a value is expected).
  * - `param`: parameter names, inserted without `!` (the `!` is already in the line).
+ *   For Ctrl+Space, nameReplaceRange() gives the text to replace (e.g. a partly typed name).
  * - `paramWithBang`: parameter names, inserted as `! name` (Ctrl+Space with no `!` in the line).
  */
 export type CompletionMode = 'none' | 'bool' | 'param' | 'paramWithBang';
@@ -58,9 +59,10 @@ export function completionMode(
     const lastBangPos = lineText.substring(0, character).lastIndexOf('!');
 
     // Ctrl+Space with a '!' before the cursor: handle it as if '!' was typed,
-    // but only if nothing except whitespace follows the '!'
+    // but only if the cursor is in the name, i.e. only whitespace and a (partial) name
+    // are between the '!' and the cursor (not in the unit or the description)
     if (kind === 0 && lastBangPos >= 0) {
-        if (lineText.substring(lastBangPos + 1).trim().length !== 0) {
+        if (!PARTIAL_NAME.test(lineText.substring(lastBangPos + 1, character))) {
             return 'none';
         }
         kind = 1;
@@ -82,24 +84,63 @@ export function completionMode(
     return kind === 0 ? 'paramWithBang' : 'param';
 }
 
+/** Text between `!` and the cursor while the cursor is in the parameter name. */
+const PARTIAL_NAME = /^\s*\w*$/;
+
+/** Range in a line that a name completion replaces (columns, 0-based, end exclusive). */
+export interface NameReplaceRange {
+    start: number;
+    end: number;
+    /** True if the name starts directly after the `!`, so a space must be inserted. */
+    needsSpace: boolean;
+}
+
+/**
+ * For Ctrl+Space after a `!`: return the range of the (partial) parameter name to replace.
+ *
+ * The range starts after the `!` and its spaces, and ends at the end of the name, including
+ * word characters right of the cursor. So Ctrl+Space on `! new_` replaces `new_`, and
+ * Ctrl+Space in the middle of a name replaces the whole name.
+ *
+ * @param lineText - The full text of the line.
+ * @param character - The cursor column (0-based).
+ * @returns The range, or undefined if there is no `!` before the cursor or the cursor is not
+ *   in the name.
+ */
+export function nameReplaceRange(lineText: string, character: number): NameReplaceRange | undefined {
+    const bangPos = lineText.substring(0, character).lastIndexOf('!');
+    if (bangPos < 0) {
+        return undefined;
+    }
+    const between = lineText.substring(bangPos + 1, character);
+    if (!PARTIAL_NAME.test(between)) {
+        return undefined;
+    }
+    const spaces = between.length - between.trimStart().length;
+    const start = bangPos + 1 + spaces;
+    const end = character + (/^\w*/.exec(lineText.substring(character))![0].length);
+    return { start, end, needsSpace: spaces === 0 };
+}
+
 /**
  * Build the label and the insert text of one parameter completion item.
  *
  * @param name - The parameter name.
  * @param param - The parameter metadata.
- * @param withBang - True to insert `! name` (mode `paramWithBang`), false for ` name` (mode `param`).
- * @param endOfLine - True if the cursor is at the end of the line; then the unit and the
+ * @param prefix - Text inserted before the name: `'! '` (mode `paramWithBang`), `' '` (mode `param`
+ *   after a typed `!`), or `''` (the name replaces a nameReplaceRange()).
+ * @param endOfLine - True if nothing follows the inserted name in the line; then the unit and the
  *   description are appended as `[unit]` and `: description`.
  * @returns The label and the text to insert.
  */
 export function paramCompletionText(
     name: string,
     param: ParamInfo,
-    withBang: boolean,
+    prefix: string,
     endOfLine: boolean,
 ): { label: string; insertText: string } {
-    const label = (withBang ? '! ' : ' ') + name;
-    let insertText = label + ' ';
+    const label = (prefix === '! ' ? '! ' : ' ') + name;
+    let insertText = prefix + name + ' ';
     if (endOfLine) {
         if (param.unit) {
             insertText += '   [' + param.unit + '] ';

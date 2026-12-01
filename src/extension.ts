@@ -10,6 +10,7 @@ import {
     LogNode,
     LogNodeKind,
     completionMode,
+    nameReplaceRange,
     paramCompletionText,
     paramNameAt,
     hoverMarkdown,
@@ -113,15 +114,30 @@ class ParameterNameCompletionProvider implements vscode.CompletionItemProvider {
         }
 
         const withBang = (mode === 'paramWithBang');
-        const endOfLine = (position.character === line.range.end.character);
+        // Ctrl+Space after a '!': replace the (partial) name, e.g. 'new_' in '.true.  ! new_'
+        const replace = (context.triggerKind === vscode.CompletionTriggerKind.Invoke && !withBang)
+            ? nameReplaceRange(line.text, position.character) : undefined;
+        let prefix = withBang ? '! ' : ' ';
+        let range: vscode.Range | undefined = undefined;
+        let endOfLine = (position.character === line.range.end.character);
+        if (replace) {
+            prefix = replace.needsSpace ? ' ' : '';
+            range = new vscode.Range(position.line, replace.start, position.line, replace.end);
+            endOfLine = (line.text.substring(replace.end).trim() === '');
+        }
+
         const items: vscode.CompletionItem[] = [];
         for (const [name, param] of Object.entries(this.paramList)) {
-            const { label, insertText } = paramCompletionText(name, param, withBang, endOfLine);
+            const { label, insertText } = paramCompletionText(name, param, prefix, endOfLine);
             const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Variable);
             item.detail = (param.desc ?? '') + '\n';
             item.documentation = new vscode.MarkdownString(
                 `- **Type:** ${param.type}\n- **Default:** ${param.default}\n- **Unit:** [${param.unit}]`);
             item.insertText = insertText;
+            if (range) {
+                item.range = range;
+                item.filterText = name; // VS Code filters the text in range (e.g. 'new_') against it
+            }
             items.push(item);
         }
         if (withBang) {

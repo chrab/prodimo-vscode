@@ -84,8 +84,10 @@ New logic goes into `parsing.ts`, with unit tests.
 - `ParameterNameCompletionProvider` (`prodimoparam`): trigger characters `!` and `.`.
   - `.` with no `!` before the cursor: suggests only `.true.` / `.false.`.
   - `!` (`triggerKind === 1`): suggests parameter names, insert text starts with a space.
-  - Ctrl+Space (`triggerKind === 0`): suggests `! <name>`. If the line already has a `!`
-    with only whitespace after it, the provider handles it as a `!` trigger.
+  - Ctrl+Space (`triggerKind === 0`) without `!` before the cursor: suggests `! <name>`.
+  - Ctrl+Space after a `!`, with the cursor in the (partial) name (`.true.  ! new_`): suggests names;
+    the item `range` (from `nameReplaceRange()`) replaces the partial name, `filterText` is the plain name.
+    Ctrl+Space in the unit or the description suggests nothing.
   - No suggestions if a second `!` is on the line.
   - At end of line, the insert text also adds `[unit]` and `: description`.
 - `ParameterHoverProvider` (`prodimoparam`): on `! <name>`, shows `desc`, unit, and wiki links.

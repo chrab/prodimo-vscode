@@ -6,6 +6,7 @@ All notable changes to the "prodimoparam" extension will be documented in this f
 
 - Feature: Auto-completion, hover tooltips and outline for `LineSelection.in` files.
 - Feature: Syntax highlighting for single-quoted strings (e.g. HITRAN band selections).
+- Bugfix: `Ctrl+Space` now completes a partly typed parameter name after `!` (e.g. `.true.  ! new_`).
 - Change: Requires VS Code 1.125.0 or newer (was 1.104.0).
 
 ## [0.3.x] - 06.12.2025
