@@ -2,7 +2,7 @@
 
 All notable changes to the "prodimoparam" extension will be documented in this file.
 
-## [0.4.0] - unreleased
+## [0.4.0] - 01.12.2026
 
 - Feature: Auto-completion, hover tooltips and outline for `LineSelection.in` files.
 - Feature: The log file outline shows `WARNINGS` and `ERRORS` nodes at the top; repeated messages are grouped.
