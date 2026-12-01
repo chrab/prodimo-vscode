@@ -2,6 +2,10 @@
 
 All notable changes to the "prodimoparam" extension will be documented in this file.
 
+## [0.4.0] - unreleased
+
+- Change: Requires VS Code 1.125.0 or newer (was 1.104.0).
+
 ## [0.3.x] - 06.12.2025
 
 - Feature: Added some more outline symbols (e.g. CALC_OPAC)

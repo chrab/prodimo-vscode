@@ -13,3 +13,8 @@ vsc-extension-quickstart.md
 **/*.ts
 **/.vscode-test.*
 images/anim.gif
+.claude/**
+.mcp.json
+.github/**
+AGENTS.md
+CLAUDE.md

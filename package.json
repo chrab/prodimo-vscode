@@ -2,7 +2,7 @@
   "name": "prodimo-vscode",
   "displayName": "ProDiMo - Tools",
   "description": "VS Code tools for ProDiMo",
-  "preview": true,
+  "preview": false,
   "publisher": "chrab",
   "author": {
     "name": "Christian Rab"
@@ -18,7 +18,7 @@
     "theme": "dark"
   },
   "engines": {
-    "vscode": "^1.104.0"
+    "vscode": "^1.125.0"
   },
   "categories": [
     "Other"
@@ -86,17 +86,17 @@
     "update-paramlist": "cd ../prodimo.wiki && conda run -n prodimo python paramsindex.py && cp paramlist.json ../prodimo-vscode/paramlist.json"
   },
   "devDependencies": {
-    "@types/vscode": "^1.104.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
+    "@types/vscode": "~1.125.0",
     "@typescript-eslint/eslint-plugin": "^8.45.0",
     "@typescript-eslint/parser": "^8.45.0",
-    "eslint": "^9.36.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.25.10",
-    "npm-run-all": "^4.1.5",
-    "typescript": "^5.9.3",
-    "@vscode/test-cli": "^0.0.11",
-    "@vscode/test-electron": "^2.5.2"
+    "eslint": "^9.36.0",
+    "npm-run-all2": "^9.1.0",
+    "typescript": "^5.9.3"
   },
   "overrides": {
     "diff": "^9.0.0",
