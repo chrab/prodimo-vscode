@@ -1,0 +1,10 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "ProDiMo LineSelection.in",
+	"scopeName": "text.prodimolinesel",
+	"patterns": [
+		{
+			"include": "text.prodimoparam"
+		}
+	]
+}

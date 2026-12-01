@@ -1,0 +1,225 @@
+// Unit tests for src/parsing.ts. They run in plain Node (no VS Code):
+//   npm run test:unit
+import { describe, test } from 'node:test';
+import * as assert from 'node:assert/strict';
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+    ParamDb,
+    ParamInfo,
+    completionMode,
+    paramCompletionText,
+    paramNameAt,
+    hoverMarkdown,
+    findSections,
+    findLineSelectionBlocks,
+    parseLogOutline,
+    LogNode,
+} from '../../parsing';
+
+// compiled to out/test/unit/, so the repository root is three levels up
+const REPO_ROOT = path.resolve(__dirname, '../../..');
+const FIXTURES = path.join(REPO_ROOT, 'src', 'test', 'fixtures');
+
+/** Read a fixture file and split it into lines. */
+function fixtureLines(name: string): string[] {
+    return fs.readFileSync(path.join(FIXTURES, name), 'utf8').split(/\r?\n/);
+}
+
+/** Read a parameter database from the repository root. */
+function readDb(name: string): ParamDb {
+    return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, name), 'utf8'));
+}
+
+const MSTAR: ParamInfo = {
+    default: 1.0, unit: 'Msun', type: 'float', desc: 'stellar mass', basename: null,
+    wiki: ['userguide/star.md', 'userguide/beginnersguide.md'],
+};
+const NODESC: ParamInfo = {
+    default: false, unit: null, type: 'bool', desc: null, basename: null, wiki: [],
+};
+
+describe('completionMode', () => {
+    test("'.' before any '!' completes logical values", () => {
+        assert.equal(completionMode('.', 1, 1, '.'), 'bool');
+    });
+    test("'.' after a '!' completes nothing", () => {
+        assert.equal(completionMode('1.0  ! a.', 9, 1, '.'), 'none');
+    });
+    test("typed '!' completes names without '!'", () => {
+        assert.equal(completionMode('1.0  !', 6, 1, '!'), 'param');
+    });
+    test("typed '!' as first character completes names", () => {
+        assert.equal(completionMode('!', 1, 1, '!'), 'param');
+    });
+    test("second '!' in the line completes nothing", () => {
+        assert.equal(completionMode('1.0 ! a !', 9, 1, '!'), 'none');
+    });
+    test("'!' after the cursor completes nothing", () => {
+        assert.equal(completionMode('!x ! foo', 1, 1, '!'), 'none');
+    });
+    test("Ctrl+Space without '!' completes names with '!'", () => {
+        assert.equal(completionMode('1.0  ', 5, 0), 'paramWithBang');
+    });
+    test("Ctrl+Space after '!' and only spaces completes names without '!'", () => {
+        assert.equal(completionMode('1.0  !  ', 8, 0), 'param');
+    });
+    test("Ctrl+Space after '! partialname' completes nothing", () => {
+        assert.equal(completionMode('1.0 ! Mst', 9, 0), 'none');
+    });
+    test('re-trigger for incomplete completions completes names', () => {
+        assert.equal(completionMode('1.0 ! Ms', 8, 2), 'param');
+    });
+});
+
+describe('paramCompletionText', () => {
+    test("with '!' and not at end of line: name only", () => {
+        assert.deepEqual(paramCompletionText('Mstar', MSTAR, true, false),
+            { label: '! Mstar', insertText: '! Mstar ' });
+    });
+    test('at end of line: unit and description are appended', () => {
+        assert.deepEqual(paramCompletionText('Mstar', MSTAR, false, true),
+            { label: ' Mstar', insertText: ' Mstar    [Msun]    : stellar mass' });
+    });
+    test('null unit and null description are left out', () => {
+        assert.deepEqual(paramCompletionText('flag', NODESC, false, true),
+            { label: ' flag', insertText: ' flag ' });
+    });
+});
+
+describe('paramNameAt', () => {
+    const line = '1.0    ! Mstar   [Msun] : stellar mass';
+    test('cursor on the name', () => {
+        assert.equal(paramNameAt(line, 10), 'Mstar');
+    });
+    test('cursor at the end of the name', () => {
+        assert.equal(paramNameAt(line, 14), 'Mstar');
+    });
+    test('cursor on the value', () => {
+        assert.equal(paramNameAt(line, 2), undefined);
+    });
+    test('cursor after the name', () => {
+        assert.equal(paramNameAt(line, 20), undefined);
+    });
+    test("line with two '! '", () => {
+        assert.equal(paramNameAt('1 ! a ! b', 4), undefined);
+    });
+    test("line without '! '", () => {
+        assert.equal(paramNameAt('just text', 2), undefined);
+    });
+});
+
+describe('hoverMarkdown', () => {
+    test('description, unit and wiki links', () => {
+        const text = hoverMarkdown(MSTAR, 'https://wiki/');
+        assert.ok(text.startsWith('stellar mass\n\n'));
+        assert.ok(text.includes('**Unit:** Msun'));
+        assert.ok(text.includes('- [userguide/star](https://wiki/userguide/star.html)'));
+    });
+    test('null description and unit', () => {
+        const text = hoverMarkdown(NODESC, 'https://wiki/');
+        assert.ok(!text.includes('null'));
+        assert.ok(!text.includes('**Unit:**'));
+    });
+});
+
+describe('findSections', () => {
+    test('only lines with dashes on both sides', () => {
+        const lines = ['--- First ---', '.true. ! x', '--- not a section', '----- Second block -----'];
+        assert.deepEqual(findSections(lines), [
+            { name: 'First', line: 0 },
+            { name: 'Second block', line: 3 },
+        ]);
+    });
+    test('sections in LineSelection.in fixture', () => {
+        assert.deepEqual(findSections(fixtureLines('LineSelection.in')).map(s => s.name),
+            ['Custom molecules', 'Built-in molecules']);
+    });
+});
+
+describe('findLineSelectionBlocks', () => {
+    const lines = fixtureLines('LineSelection.in');
+    const blocks = findLineSelectionBlocks(lines);
+
+    test('one block per name / custom_molecule, comment lines ignored', () => {
+        assert.deepEqual(blocks.map(b => [b.name, b.key]), [
+            ['C2H6_C', 'custom_molecule'],
+            ['HCN-hfs_C', 'custom_molecule'],
+            ['CO2_H', 'name'],
+        ]);
+    });
+    test('blocks end on the line before the next block, the last one at the end of the file', () => {
+        assert.deepEqual(blocks.map(b => [b.start, b.end]), [
+            [4, 10],
+            [11, 14],
+            [15, lines.length - 1],
+        ]);
+    });
+    test('no blocks in a file without molecules', () => {
+        assert.deepEqual(findLineSelectionBlocks(['*** comment', '']), []);
+    });
+});
+
+describe('parseLogOutline', () => {
+    const nodes = parseLogOutline(fixtureLines('prodimo.log'));
+    const names = (list: LogNode[]) => list.map(n => n.name);
+
+    test('top-level nodes', () => {
+        assert.deepEqual(names(nodes), [
+            'INIT',
+            'CALC OPAC',
+            'CONTINUUM RT START',
+            'INIT_AGAIN',
+            'CONTINUUM RT END',
+            'SED',
+            'CHEMISTRY START',
+            'INIT_MCFOST',
+            'CHEMISTRY END',
+            'LINE TRANSFER',
+            'FINISHED',
+        ]);
+    });
+    test('INIT sections are children of INIT, Initial is not a section', () => {
+        assert.deepEqual(names(nodes[0].children), [
+            'INIT INTERFACE2D read_i2D_old',
+            'INIT_ELEMENTS',
+            'INIT_SPECIES',
+            'INIT_HEATCOOL',
+            'INIT_GRID',
+            'INIT END',
+        ]);
+    });
+    test('INIT SYS lines are children of INIT_HEATCOOL', () => {
+        const heatcool = nodes[0].children.find(n => n.name === 'INIT_HEATCOOL')!;
+        assert.deepEqual(names(heatcool.children), ['INIT SYS HCN_H', 'INIT SYS C+']);
+        assert.ok(heatcool.children.every(n => n.kind === 'variable'));
+    });
+    test('empty log has only the INIT node', () => {
+        assert.deepEqual(names(parseLogOutline([''])), ['INIT']);
+    });
+});
+
+describe('parameter databases', () => {
+    for (const name of ['paramlist.json', 'lineselection.json']) {
+        test(`${name}: every entry has type and a wiki list`, () => {
+            const db = readDb(name);
+            assert.ok(Object.keys(db).length > 0);
+            for (const [key, param] of Object.entries(db)) {
+                assert.equal(typeof param.type, 'string', `type of ${key}`);
+                assert.ok(Array.isArray(param.wiki), `wiki of ${key}`);
+            }
+        });
+    }
+
+    const fortranFile = path.join(REPO_ROOT, '..', 'prodimo', 'src_develop', 'init_heatcool.f');
+    test('lineselection.json has the same keys as read_line_selection in ProDiMo',
+        { skip: fs.existsSync(fortranFile) ? false : 'ProDiMo source not found next to this repository' },
+        () => {
+            const source = fs.readFileSync(fortranFile, 'utf8');
+            const start = source.indexOf('subroutine read_line_selection');
+            const end = source.indexOf('end subroutine read_line_selection');
+            const fortranKeys = [...source.slice(start, end).matchAll(/INDEX\(line,"! (\w+) "\)/gi)]
+                .map(m => m[1]);
+            assert.deepEqual(Object.keys(readDb('lineselection.json')).sort(), [...new Set(fortranKeys)].sort());
+        });
+});

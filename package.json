@@ -39,6 +39,17 @@
         "configuration": "./language-configuration.json"
       },
       {
+        "id": "prodimolinesel",
+        "aliases": [
+          "ProDiMo LineSelection.in",
+          "prodimolinesel"
+        ],
+        "filenamePatterns": [
+          "**/LineSelection*.in"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
         "id": "prodimolog",
         "aliases": [
           "ProDiMo logfile",
@@ -57,10 +68,23 @@
         "language": "prodimoparam",
         "scopeName": "text.prodimoparam",
         "path": "./syntaxes/prodimoparam.tmLanguage.json"
+      },
+      {
+        "language": "prodimolinesel",
+        "scopeName": "text.prodimolinesel",
+        "path": "./syntaxes/prodimolinesel.tmLanguage.json"
       }
     ],
     "configurationDefaults": {
       "[prodimoparam]": {
+        "editor.wordWrap": "off",
+        "editor.quickSuggestions": {
+          "comments": "off",
+          "strings": "off",
+          "other": "off"
+        }
+      },
+      "[prodimolinesel]": {
         "editor.wordWrap": "off",
         "editor.quickSuggestions": {
           "comments": "off",
@@ -83,6 +107,7 @@
     "check-types": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vscode-test",
+    "test:unit": "npm run compile-tests && node --test \"out/test/unit/**/*.test.js\"",
     "update-paramlist": "cd ../prodimo.wiki && conda run -n prodimo python paramsindex.py && cp paramlist.json ../prodimo-vscode/paramlist.json"
   },
   "devDependencies": {

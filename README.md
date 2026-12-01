@@ -28,6 +28,15 @@ A VS Code extension that might make working with ProDiMo a bit easier.
 
     ```
 
+### Editing LineSelection.in files
+
+Files named `LineSelection.in` (or `LineSelection*.in`) use the "ProDiMo LineSelection.in" language mode.
+For a file with another name, select this mode by hand (click the language name in the status bar).
+
+- Same syntax highlighting as for `Parameter.in`.
+- Auto-completion and hover tooltips for the line selection keys (e.g. `custom_molecule`, `bandSelection`, `ESelection`).
+- Outline-View support: each molecule block (`! name` or `! custom_molecule`) appears in the outline.
+
 ### Outline-View for ProDiMo log files
 
 If you open a log file produced by ProDiMo VS code will show the "structure" in the outline-view. The file has to have the extension `.log` and `prodimo` needs to be in the filename (e.g. `my_prodimo.log` or just `prodimo.log`); then VS code should automatically use the ProDiMo log file outline provider.

@@ -5,11 +5,12 @@ Guidance for coding agents that work in this repository.
 ## Project
 
 `prodimo-vscode` is a VS Code extension ("ProDiMo - Tools", publisher `chrab`).
-It adds editor support for two file types of the ProDiMo thermo-chemical disk code:
+It adds editor support for three file types of the ProDiMo thermo-chemical disk code:
 
 | Language ID    | Files                | Features                                       |
 |----------------|----------------------|------------------------------------------------|
 | `prodimoparam` | `*.in` (`Parameter.in`) | TextMate highlighting, outline, completion, hover |
+| `prodimolinesel` | `LineSelection*.in` | Same as `prodimoparam`, with its own keys; outline per molecule |
 | `prodimolog`   | `*prodimo*.log`      | Outline only                                   |
 
 The extension has no commands, settings, or runtime dependencies.
@@ -24,29 +25,41 @@ npm run lint              # eslint src
 npm run compile           # check-types + lint + esbuild (dev build, sourcemaps) -> dist/extension.js
 npm run package           # check-types + lint + esbuild --production (minified)
 npm run watch             # esbuild watch + tsc watch in parallel
-npm test                  # pretest (compile-tests, compile, lint) + vscode-test
-npx vscode-test --grep "<pattern>"   # run a subset of tests (run `npm run pretest` first)
+npm run test:unit         # unit tests (src/test/unit/) in plain Node with node:test, no VS Code needed
+npm test                  # integration tests: pretest (compile-tests, compile, lint) + vscode-test
+npx vscode-test --grep "<pattern>"   # run a subset of integration tests (run `npm run pretest` first)
 npm run update-paramlist  # regenerate paramlist.json from ../prodimo.wiki (see below)
 ```
 
-Run `npm run check-types` and `npm run lint` after every change to `src/`.
-Both must pass with no output.
+Run `npm run check-types`, `npm run lint` and `npm run test:unit` after every change to `src/`.
+They must pass.
 
-Tests need the VS Code test host (`@vscode/test-electron`). Do not run them with plain `mocha`:
-the `vscode` module exists only inside the test host. The test host downloads VS Code into
-`.vscode-test/` and needs a display, so it can fail in a headless sandbox.
+There are two kinds of tests:
+
+- **Unit tests** (`src/test/unit/*.test.ts`, `node:test`): test the pure functions in
+  `src/parsing.ts`. They run in plain Node in well under a second. Add a test here for every
+  change to the parsing logic. Test input files are in `src/test/fixtures/`.
+- **Integration tests** (`src/test/*.test.ts`, mocha via `vscode-test`): only for things that need
+  VS Code (language detection by file name, provider registration). They need the VS Code test host,
+  which downloads VS Code into `.vscode-test/` and needs a display, so they fail in a headless
+  sandbox. `.vscode-test.mjs` only picks up `out/test/*.test.js`, not the unit tests.
 
 To try the extension by hand, use the "Extension" launch configuration in `.vscode/launch.json` (F5).
 
 ## Layout
 
 ```plaintext
-src/extension.ts                  all extension code (single file)
-src/test/extension.test.ts        placeholder test only
+src/parsing.ts                    all parsing logic, no 'vscode' import (unit-tested)
+src/extension.ts                  provider registration; converts parsing results to VS Code objects
+src/test/unit/parsing.test.ts     unit tests (node:test)
+src/test/fixtures/                test input files (LineSelection.in, prodimo.log excerpt)
+src/test/extension.test.ts        integration tests for LineSelection.in (language, completion, hover, outline)
 syntaxes/prodimoparam.tmLanguage.json   TextMate grammar for Parameter.in
-language-configuration.json       comments (***), brackets, folding for prodimoparam
+syntaxes/prodimolinesel.tmLanguage.json only includes text.prodimoparam
+language-configuration.json       comments (***), brackets, folding for prodimoparam and prodimolinesel
 language-configuration-log.json   empty config for prodimolog
 paramlist.json                    parameter database (generated, do not edit by hand)
+lineselection.json                LineSelection.in keys (hand-written, same schema as paramlist.json)
 esbuild.js                        bundler: src/extension.ts -> dist/extension.js (CJS, vscode external)
 .vscodeignore                     files excluded from the .vsix
 .github/workflows/                publish jobs for VS Code Marketplace and Open VSX
@@ -56,9 +69,15 @@ esbuild.js                        bundler: src/extension.ts -> dist/extension.js
 Build output (`dist/`, `out/`), `node_modules/`, and `*.vsix` files are git-ignored.
 The `.vsix` files in the repository root are local build artifacts.
 
-## Architecture (`src/extension.ts`)
+## Architecture
 
-`activate()` registers four providers:
+`src/parsing.ts` must not import `vscode`. It holds the logic as pure functions on strings
+(`completionMode`, `paramCompletionText`, `paramNameAt`, `hoverMarkdown`, `findSections`,
+`findLineSelectionBlocks`, `parseLogOutline`). The provider classes in `src/extension.ts`
+only call these functions and build `CompletionItem`, `Hover` and `DocumentSymbol` objects.
+New logic goes into `parsing.ts`, with unit tests.
+
+`activate()` registers these providers:
 
 - `ParameterDocumentSymbolProvider` (`prodimoparam`): one outline entry per line that matches
   `^----* <text> ----*$`. Dashes are required on **both** sides.
@@ -69,9 +88,12 @@ The `.vsix` files in the repository root are local build artifacts.
     with only whitespace after it, the provider handles it as a `!` trigger.
   - No suggestions if a second `!` is on the line.
   - At end of line, the insert text also adds `[unit]` and `: description`.
-  - The cache fields `completionItems0` / `completionItems1` exist but are unused (code is commented out).
 - `ParameterHoverProvider` (`prodimoparam`): on `! <name>`, shows `desc`, unit, and wiki links.
   Wiki links use `https://prodimowiki.readthedocs.io/en/latest/` + the `wiki` path with `.md` -> `.html`.
+- `LineSelectionSymbolProvider` (`prodimolinesel`): one outline entry per molecule block, which starts
+  at a `! name` or `! custom_molecule` line and ends before the next block.
+- For `prodimolinesel`, `activate()` also registers `ParameterDocumentSymbolProvider` and new instances of
+  the completion and hover providers with `lineselection.json` instead of `paramlist.json`.
 - `LogDocumentSymbolProvider` (`prodimolog`): builds the outline from fixed line prefixes in the
   ProDiMo log. A top-level `INIT` symbol is always first; `INIT*` sections (regex, case-insensitive,
   not `Initial`) become its children until ` total INIT CPU time`. After that, phases such as
@@ -84,19 +106,28 @@ The ProDiMo source tree is usually at `../prodimo/`.
 
 ## Parameter database (`paramlist.json`)
 
-Both the completion and hover providers read `paramlist.json` synchronously in their constructors
-via `context.asAbsolutePath('paramlist.json')`. Entry schema:
+The completion and hover providers take the JSON file name as a constructor argument and read it
+synchronously via `context.asAbsolutePath(dbFile)`. Entry schema:
 
 ```json
 "Mstar": { "default": 1.0, "unit": "Msun", "type": "float", "desc": "stellar mass",
            "basename": null, "wiki": ["userguide/star.md"] }
 ```
 
-`desc` can be `null`. The completion provider replaces `null` with `""`; the hover provider does not.
+`desc` and `unit` can be `null`; the code handles both.
 
 The file is generated by `../prodimo.wiki/paramsindex.py`. That script needs the `prodimo` conda
 environment and the ProDiMo source in `../prodimo/`. `npm run update-paramlist` runs the script and
 copies the result here. Fix wrong parameter data in ProDiMo or in the wiki, not in this file.
+
+## Line selection keys (`lineselection.json`)
+
+Hand-written. The keys must match the `INDEX(line,"! <key> ")` checks in `read_line_selection`
+(`../prodimo/src_develop/init_heatcool.f`). If ProDiMo adds or removes a key there, update this file.
+`bandSelection`, `waveSelection` and `ESelection` take a count N; the next N lines hold the ranges.
+
+`language-configuration.json` and the grammar are shared, so changes to them affect both languages.
+`filenamePatterns` takes priority over `extensions`, so `LineSelection*.in` does not become `prodimoparam`.
 
 ## `Parameter.in` format
 
@@ -113,8 +144,8 @@ The TextMate grammar and the providers both depend on this structure (`! ` with 
 - TypeScript `strict`, target ES2022, module Node16.
 - ESLint rules (warnings): `curly`, `eqeqeq`, `semi`, `no-throw-literal`, import naming camelCase/PascalCase.
 - 4-space indentation in `src/extension.ts`.
-- Keep all code in `src/extension.ts` unless a change clearly needs a new module; esbuild bundles it anyway.
-- Do not add runtime dependencies unless necessary. Only `vscode`, `fs`, and `path` are imported now.
+- esbuild bundles `src/extension.ts` and `src/parsing.ts` into one file.
+- Do not add runtime dependencies unless necessary. The extension imports only `vscode` and `fs`.
 
 ## Release
 

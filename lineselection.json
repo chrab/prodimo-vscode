@@ -1,0 +1,184 @@
+{
+ "name": {
+  "default": null,
+  "unit": null,
+  "type": "str",
+  "desc": "Name of a built-in line species (SYS), e.g. CO2_H. Starts the block for this molecule and activates it.",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md",
+   "userguide/Include-H-as-coolant.md"
+  ]
+ },
+ "custom_molecule": {
+  "default": null,
+  "unit": null,
+  "type": "str",
+  "desc": "Name of a custom line species; must end with _C (e.g. C2H6_C). Starts the block for this molecule. Maximum 10 custom molecules.",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md",
+   "userguide/Line-spectra-postprocessing.md",
+   "userguide/mid_IR_lines.md"
+  ]
+ },
+ "active": {
+  "default": true,
+  "unit": null,
+  "type": "bool",
+  "desc": "Switch the molecule on or off.",
+  "basename": null,
+  "wiki": []
+ },
+ "method": {
+  "default": null,
+  "unit": null,
+  "type": "str",
+  "desc": "Method for the level populations: LTE, NLTE or pseudoNLTE. HITRAN: LTE (default) or pseudoNLTE. LAMDA: NLTE (default) or LTE.",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md",
+   "userguide/mid_IR_lines.md"
+  ]
+ },
+ "qt_table": {
+  "default": null,
+  "unit": null,
+  "type": "bool",
+  "desc": "Use the partition function Q(T) from a .pf file (same name and path as the .par file). Switched on automatically if the .pf file exists.",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
+  ]
+ },
+ "coolant": {
+  "default": null,
+  "unit": null,
+  "type": "bool",
+  "desc": "Include the molecule in the heating/cooling balance.",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
+  ]
+ },
+ "NlevMax": {
+  "default": null,
+  "unit": null,
+  "type": "int",
+  "desc": "Maximum number of energy levels to use (LAMDA molecules only).",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
+  ]
+ },
+ "bandSelection": {
+  "default": 0,
+  "unit": null,
+  "type": "int",
+  "desc": "Number N of bands to select. The next N lines each give two quoted HITRAN global quanta: 'upper' 'lower'.",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md",
+   "userguide/Line-spectra-postprocessing.md"
+  ]
+ },
+ "waveSelection": {
+  "default": 0,
+  "unit": null,
+  "type": "int",
+  "desc": "Number N of wavelength ranges to select. The next N lines each give: wmin wmax [micron].",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md",
+   "userguide/custom_lines.md",
+   "userguide/Line-spectra-postprocessing.md"
+  ]
+ },
+ "ESelection": {
+  "default": 0,
+  "unit": null,
+  "type": "int",
+  "desc": "Number N of upper-level energy ranges to select. The next N lines each give: Emin Emax [K].",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md",
+   "userguide/custom_lines.md",
+   "userguide/Line-spectra-postprocessing.md"
+  ]
+ },
+ "file": {
+  "default": null,
+  "unit": null,
+  "type": "str",
+  "desc": "Quoted path to the line data file. ./ or ../ is relative to the model directory; no prefix means ProDiMo_datapath.",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md",
+   "userguide/mid_IR_lines.md",
+   "userguide/Include-H-as-coolant.md"
+  ]
+ },
+ "hitran_min_strength": {
+  "default": null,
+  "unit": "s^-1",
+  "type": "float",
+  "desc": "Minimum line strength for this HITRAN molecule. Default: hitran_min_strength from Parameter.in.",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md",
+   "userguide/custom_lines.md"
+  ]
+ },
+ "type": {
+  "default": "HITRAN",
+  "unit": null,
+  "type": "str",
+  "desc": "Format of the line data file: HITRAN or LAMDA (custom molecules only).",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
+  ]
+ },
+ "cspname": {
+  "default": null,
+  "unit": null,
+  "type": "str",
+  "desc": "Name of the associated chemical species, must be in Species.in. Default: name without the _C postfix (custom molecules only).",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
+  ]
+ },
+ "fac_nmol": {
+  "default": null,
+  "unit": null,
+  "type": "float",
+  "desc": "Abundance factor relative to the chemical species cspname, e.g. for isotopologues (custom molecules only).",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
+  ]
+ },
+ "iso": {
+  "default": 1,
+  "unit": null,
+  "type": "int",
+  "desc": "HITRAN isotopologue number in the data file (custom molecules only).",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md",
+   "userguide/Line-spectra-postprocessing.md"
+  ]
+ },
+ "mass": {
+  "default": null,
+  "unit": "amu",
+  "type": "float",
+  "desc": "Molecular mass; required for custom HITRAN molecules (custom molecules only).",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md",
+   "userguide/Line-spectra-postprocessing.md"
+  ]
+ }
+}

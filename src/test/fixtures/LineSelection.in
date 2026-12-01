@@ -1,0 +1,20 @@
+***********************************************************
+******** Input file for line selection with ProDiMo *******
+***********************************************************
+--- Custom molecules ---
+C2H6_C      ! custom_molecule
+1           ! iso
+30          ! mass
+1           ! waveSelection
+4 30
+'/path/to/file/C2H6.par' ! file     : the data file
+---------------------------------------------
+"HCN-hfs_C"     ! custom_molecule   : name of the SYS, _C required for custom molecule
+LAMDA           ! type
+"./hcn@hfs.dat" ! file
+--- Built-in molecules ---
+CO2_H                    ! name
+1                        ! bandSelection
+'0 0 0 01' '0 1 1 01'
+*** CO2_H ! name  (comment line, no block)
+1e-20                    ! hitran_min_strength

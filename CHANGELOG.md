@@ -4,6 +4,8 @@ All notable changes to the "prodimoparam" extension will be documented in this f
 
 ## [0.4.0] - unreleased
 
+- Feature: Auto-completion, hover tooltips and outline for `LineSelection.in` files.
+- Feature: Syntax highlighting for single-quoted strings (e.g. HITRAN band selections).
 - Change: Requires VS Code 1.125.0 or newer (was 1.104.0).
 
 ## [0.3.x] - 06.12.2025
