@@ -22,6 +22,7 @@
   "basename": null,
   "wiki": [
    "userguide/beginnersguide.md",
+   "userguide/chainmodels.md",
    "userguide/How_to_set_parameters.md",
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/Slab-models.md",
@@ -83,8 +84,6 @@
    "userguide/fixed_density_structure.md",
    "userguide/H2O_rovibrational_cooling.md",
    "userguide/How_to_set_parameters.md",
-   "userguide/Images.md",
-   "userguide/input_and_output_files.md",
    "userguide/multiple_zones.md",
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/Slab-models.md"
@@ -98,13 +97,10 @@
   "basename": "Rout",
   "wiki": [
    "userguide/beginnersguide.md",
-   "userguide/channel_maps.md",
    "userguide/envelope.md",
    "userguide/fixed_density_structure.md",
    "userguide/H2O_rovibrational_cooling.md",
    "userguide/How_to_set_parameters.md",
-   "userguide/Images.md",
-   "userguide/input_and_output_files.md",
    "userguide/multiple_zones.md",
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/Slab-models.md"
@@ -141,7 +137,7 @@
   "default": 45.0,
   "unit": "deg",
   "type": "float",
-  "desc": "maximum half opening angle of resolved disk; defines the cavity opening angle (here 20 degree)",
+  "desc": "defines the cavity opening angle (here 20 degree); maximum half opening angle of resolved disk",
   "basename": null,
   "wiki": [
    "userguide/envelope.md",
@@ -156,8 +152,6 @@
   "desc": "the dust-to-gas mass ratio",
   "basename": "dust_to_gas",
   "wiki": [
-   "userguide/grain_surface_chemistry.md",
-   "userguide/molecular_clouds_models.md",
    "userguide/multiple_zones.md",
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/Slab-models.md"
@@ -226,9 +220,6 @@
   "wiki": [
    "devguide/Parallel_ProDiMo.md",
    "devguide/RTbenchmark.md",
-   "userguide/compute_visibilities.md",
-   "userguide/ProDiMo_on_MCFOST.md",
-   "userguide/ProDiMo_SED.md",
    "userguide/RTparameter.md",
    "userguide/UV_photorates.md"
   ]
@@ -277,7 +268,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "XrayRT": {
@@ -288,7 +279,8 @@
   "basename": null,
   "wiki": [
    "devguide/Parallel_ProDiMo.md",
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/background_fields.md",
+   "userguide/Xrays.md"
   ]
  },
  "XrayRT_chem": {
@@ -299,35 +291,37 @@
   "basename": null,
   "wiki": [
    "devguide/Parallel_ProDiMo.md",
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
- "XrayRT_chem_effion": {
-  "default": false,
-  "unit": null,
-  "type": "bool",
-  "desc": null,
-  "basename": null,
-  "wiki": []
- },
  "XrayRT_opac": {
-  "default": 4,
+  "default": 0,
   "unit": null,
   "type": "int",
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
+  ]
+ },
+ "Xray_csdata": {
+  "default": 0,
+  "unit": null,
+  "type": "int",
+  "desc": null,
+  "basename": null,
+  "wiki": [
+   "userguide/Xrays.md"
   ]
  },
  "XrayRT_dust": {
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "XrayRT_dust_opac": {
@@ -337,7 +331,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "UVgasRT": {
@@ -355,7 +349,6 @@
   "desc": "dust grain material mass density",
   "basename": null,
   "wiki": [
-   "userguide/grain_surface_chemistry.md",
    "userguide/molecular_clouds_models.md",
    "userguide/ProDiMo_on_MCFOST.md"
   ]
@@ -556,8 +549,7 @@
   "basename": null,
   "wiki": [
    "userguide/beginnersguide.md",
-   "userguide/CR_Absorption.md",
-   "userguide/How_to_run_a_time_dependent_chemistry_model.md"
+   "userguide/CR_Absorption.md"
   ]
  },
  "ABS_CRI": {
@@ -569,6 +561,14 @@
   "wiki": [
    "userguide/CR_Absorption.md"
   ]
+ },
+ "CRP_GAMMA_DETOUR": {
+  "default": 100.0,
+  "unit": null,
+  "type": "float",
+  "desc": null,
+  "basename": null,
+  "wiki": []
  },
  "STCRI": {
   "default": -1.0,
@@ -593,8 +593,8 @@
   "desc": "strength of incident vertical UV; UV-field strength (Draine units)",
   "basename": null,
   "wiki": [
-   "userguide/beginnersguide.md",
-   "userguide/UV_IR_ISRF.md"
+   "userguide/background_fields.md",
+   "userguide/beginnersguide.md"
   ]
  },
  "alpha_vis": {
@@ -854,8 +854,7 @@
    "userguide/compute_visibilities.md",
    "userguide/ProDiMo_Line_Transfer.md",
    "userguide/ProDiMo_on_MCFOST.md",
-   "userguide/ProDiMo_SED.md",
-   "userguide/star_fit.md"
+   "userguide/ProDiMo_SED.md"
   ]
  },
  "incl": {
@@ -1054,7 +1053,7 @@
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/Run_ProDiMo.md",
    "userguide/Slab-models.md",
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "radtrans": {
@@ -1068,7 +1067,7 @@
    "userguide/How_to_set_parameters.md",
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/RATRAN.md",
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "chi_from_RT": {
@@ -1130,7 +1129,7 @@
    "userguide/How_to_set_parameters.md",
    "userguide/ProDiMo_on_MCFOST.md",
    "userguide/UV_photorates.md",
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "Textrapolate": {
@@ -1264,7 +1263,6 @@
   "desc": "handle UMIST-data (erase/overwrite/onlyadd)",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
    "userguide/Slab-models.md"
   ]
  },
@@ -1272,11 +1270,10 @@
   "default": true,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "dustbins does not work with Reactions.in.csv",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "molecular_cloud": {
@@ -1286,6 +1283,7 @@
   "desc": "initial concentrations from mol.cloud.?",
   "basename": null,
   "wiki": [
+   "userguide/chainmodels.md",
    "userguide/Debugging_with_slot_keep.md",
    "userguide/How_to_run_a_time_dependent_chemistry_model.md"
   ]
@@ -1320,10 +1318,8 @@
   "desc": "for more detailed models more steps might be required; no of successive output ages",
   "basename": null,
   "wiki": [
-   "userguide/Debugging_with_slot_keep.md",
-   "userguide/grain_surface_chemistry.md",
-   "userguide/How_to_run_a_time_dependent_chemistry_model.md",
-   "userguide/molecular_clouds_models.md"
+   "userguide/chainmodels.md",
+   "userguide/How_to_run_a_time_dependent_chemistry_model.md"
   ]
  },
  "num_noerase": {
@@ -1615,6 +1611,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
+   "userguide/channel_maps.md",
    "userguide/ProDiMo_Line_Transfer.md"
   ]
  },
@@ -1625,6 +1622,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
+   "userguide/channel_maps.md",
    "userguide/ProDiMo_Line_Transfer.md"
   ]
  },
@@ -1635,6 +1633,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
+   "userguide/channel_maps.md",
    "userguide/ProDiMo_Line_Transfer.md"
   ]
  },
@@ -1645,6 +1644,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
+   "userguide/channel_maps.md",
    "userguide/ProDiMo_Line_Transfer.md"
   ]
  },
@@ -1809,7 +1809,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": null,
+  "desc": "",
   "basename": null,
   "wiki": [
    "userguide/interface2D.md"
@@ -2011,7 +2011,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "3-column format for Reactions.in?",
+  "desc": "3 educts in Reactions.in?",
   "basename": null,
   "wiki": []
  },
@@ -2024,8 +2024,8 @@
   "wiki": [
    "devguide/Parallel_ProDiMo.md",
    "userguide/beginnersguide.md",
-   "userguide/How_to_run_a_X-ray_model.md",
-   "userguide/Slab-models.md"
+   "userguide/Slab-models.md",
+   "userguide/Xrays.md"
   ]
  },
  "Xray_Lum": {
@@ -2036,19 +2036,18 @@
   "basename": null,
   "wiki": [
    "userguide/beginnersguide.md",
-   "userguide/How_to_run_a_X-ray_model.md",
-   "userguide/molecular_clouds_models.md",
-   "userguide/star.md"
+   "userguide/chainmodels.md",
+   "userguide/star.md",
+   "userguide/Xrays.md"
   ]
  },
  "Xray_norm": {
-  "default": false,
+  "default": 0,
   "unit": null,
-  "type": "bool",
-  "desc": "",
+  "type": "int",
+  "desc": "normalize lum to 0.1 10 keV range",
   "basename": null,
   "wiki": [
-   "userguide/How_to_run_a_X-ray_model.md",
    "userguide/star.md"
   ]
  },
@@ -2059,9 +2058,8 @@
   "desc": "X-ray min. photon energy; minimum energy considered as Xray",
   "basename": null,
   "wiki": [
-   "userguide/How_to_run_a_X-ray_model.md",
-   "userguide/Include-H-as-coolant.md",
-   "userguide/star.md"
+   "userguide/star.md",
+   "userguide/Xrays.md"
   ]
  },
  "Xray_Temp": {
@@ -2072,8 +2070,9 @@
   "basename": null,
   "wiki": [
    "userguide/beginnersguide.md",
-   "userguide/How_to_run_a_X-ray_model.md",
-   "userguide/star.md"
+   "userguide/chainmodels.md",
+   "userguide/star.md",
+   "userguide/Xrays.md"
   ]
  },
  "Xray_Bg_Flux": {
@@ -2083,7 +2082,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/background_fields.md"
   ]
  },
  "Xray_Bg_Temp": {
@@ -2093,7 +2092,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/background_fields.md"
   ]
  },
  "Xray_Bg_XRB": {
@@ -2111,18 +2110,19 @@
   "desc": "optional: number of wl points used for the X-Ray spectrum",
   "basename": null,
   "wiki": [
-   "userguide/How_to_run_a_X-ray_model.md"
+   "userguide/star.md",
+   "userguide/Xrays.md"
   ]
  },
  "Xray_Emax": {
   "default": 61.99215628,
   "unit": "keV",
   "type": "float",
-  "desc": "optional: maximum photon energy to be considered as Xray [keV]",
+  "desc": "X-ray max. photon energy; optional: maximum photon energy to be considered as Xray [keV]",
   "basename": null,
   "wiki": [
-   "userguide/How_to_run_a_X-ray_model.md",
-   "userguide/star.md"
+   "userguide/star.md",
+   "userguide/Xrays.md"
   ]
  },
  "Xray_FUVumist": {
@@ -2132,7 +2132,20 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/How_to_run_a_X-ray_model.md"
+   "userguide/Xrays.md"
+  ]
+ },
+ "Xray_EUV": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": null,
+  "basename": null,
+  "wiki": [
+   "userguide/background_fields.md",
+   "userguide/Include-H-as-coolant.md",
+   "userguide/star.md",
+   "userguide/Xrays.md"
   ]
  },
  "correct_PAH": {
@@ -2236,6 +2249,7 @@
   "wiki": [
    "devguide/Parallel_ProDiMo.md",
    "devguide/RTbenchmark.md",
+   "getstarted/StepByStepOSX.md",
    "userguide/How_to_run_a_full_model.md",
    "userguide/How_to_run_a_fully_converged_hydrostatic_model.md",
    "userguide/How_to_set_parameters.md",
@@ -2254,6 +2268,7 @@
   "wiki": [
    "devguide/Parallel_ProDiMo.md",
    "devguide/RTbenchmark.md",
+   "getstarted/StepByStepOSX.md",
    "userguide/How_to_run_a_full_model.md",
    "userguide/How_to_run_a_fully_converged_hydrostatic_model.md",
    "userguide/How_to_set_parameters.md",
@@ -2300,7 +2315,7 @@
   "default": true,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "Use the fixes H2 formatoin rate (Erratum from 2010)",
   "basename": null,
   "wiki": [
    "userguide/H2_formation.md"
@@ -2385,7 +2400,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/H2selfshielding.md"
+   "userguide/UV_line_shielding.md"
   ]
  },
  "Wolcott_Green_shielding": {
@@ -2395,7 +2410,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/H2selfshielding.md"
+   "userguide/UV_line_shielding.md"
   ]
  },
  "dust_photoelectric_from_RT": {
@@ -3084,6 +3099,7 @@
   "basename": null,
   "wiki": [
    "userguide/large_number_of_CO_levels.md",
+   "userguide/mid_IR_lines.md",
    "userguide/Voigt_profile_escape_probability.md"
   ]
  },
@@ -3282,9 +3298,9 @@
   ]
  },
  "sizeParam_Mie": {
-  "default": "5.5d5",
+  "default": 550000.0,
   "unit": null,
-  "type": "str",
+  "type": "float",
   "desc": null,
   "basename": null,
   "wiki": [
@@ -3651,7 +3667,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3685,12 +3701,21 @@
   "default": true,
   "unit": null,
   "type": "bool",
-  "desc": "use Leiden LAMBDA database file; big ro-vib H2O models?",
+  "desc": "Leiden LAMBDA file for the big ro-vib H2O model; use Leiden LAMBDA database file",
   "basename": null,
   "wiki": [
    "userguide/H2O_rovibrational_cooling.md",
+   "userguide/mid_IR_lines.md",
    "userguide/Slab-models.md"
   ]
+ },
+ "H2O_rovib_Lambda_extended": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": null,
+  "basename": null,
+  "wiki": []
  },
  "H2O_addHITRANlines": {
   "default": false,
@@ -3712,7 +3737,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3723,7 +3748,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3734,7 +3759,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3745,7 +3770,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3756,7 +3781,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3767,7 +3792,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3778,7 +3803,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3789,7 +3814,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3800,7 +3825,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3811,7 +3836,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3822,7 +3847,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3833,7 +3858,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3844,7 +3869,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3855,7 +3880,7 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "LTE cooling",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -3939,8 +3964,7 @@
   "desc": "using the OSU rates?",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "OSU_Alchemic": {
@@ -3950,8 +3974,7 @@
   "desc": "use the network of the benchmark",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "KIDA_rates": {
@@ -3961,8 +3984,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "chemanalysis": {
@@ -4011,7 +4033,7 @@
   "basename": null,
   "wiki": [
    "userguide/molecular_clouds_models.md",
-   "userguide/XrayRadiativeTransfer.md"
+   "userguide/Xrays.md"
   ]
  },
  "parallel_chem": {
@@ -4043,7 +4065,17 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/UV_IR_ISRF.md"
+   "userguide/background_fields.md"
+  ]
+ },
+ "EUV_ISRF": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": null,
+  "basename": null,
+  "wiki": [
+   "userguide/background_fields.md"
   ]
  },
  "settle_method": {
@@ -4064,7 +4096,9 @@
   "type": "bool",
   "desc": null,
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/levelpopulations.md"
+  ]
  },
  "ice_photodesorption_from_RT": {
   "default": false,
@@ -4315,8 +4349,7 @@
   "desc": "use UMIST2012 chemical database",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "UMISTDB": {
@@ -4326,15 +4359,14 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "UMIST2022": {
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "use UMIST 2022 chemical network",
   "basename": null,
   "wiki": [
    "userguide/Chemical_rates.md"
@@ -4347,8 +4379,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "Eads_from_file": {
@@ -4413,8 +4444,7 @@
   "desc": null,
   "basename": null,
   "wiki": [
-   "userguide/CMB-Temperature.md",
-   "userguide/UV_IR_ISRF.md"
+   "userguide/background_fields.md"
   ]
  },
  "charge_chemistry_v3": {
@@ -4711,6 +4741,7 @@
   "desc": "solve time-dependent disk chemistry?",
   "basename": null,
   "wiki": [
+   "userguide/chainmodels.md",
    "userguide/chemistry_details.md",
    "userguide/Debugging_with_slot_keep.md",
    "userguide/How_to_run_a_time_dependent_chemistry_model.md"
@@ -4871,7 +4902,6 @@
   "basename": null,
   "wiki": [
    "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md",
    "userguide/grain_surface_chemistry.md"
   ]
  },
@@ -4903,11 +4933,10 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": null,
   "basename": null,
   "wiki": [
    "userguide/grain_surface_chemistry.md",
-   "userguide/How_to_run_a_time_dependent_chemistry_model.md",
    "userguide/molecular_clouds_models.md"
   ]
  },
@@ -5282,7 +5311,8 @@
   "basename": null,
   "wiki": [
    "userguide/beginnersguide.md",
-   "userguide/interface2D.md"
+   "userguide/interface2D.md",
+   "userguide/mid_IR_lines.md"
   ]
  },
  "stop_after_contRT": {
@@ -5391,9 +5421,9 @@
   ]
  },
  "f70": {
-  "default": "3.16d-19",
+  "default": 3.16e-19,
   "unit": null,
-  "type": "str",
+  "type": "float",
   "desc": null,
   "basename": null,
   "wiki": []
@@ -5413,7 +5443,7 @@
   "desc": "use N2 self-shielding",
   "basename": null,
   "wiki": [
-   "userguide/N2_shielding.md"
+   "userguide/UV_line_shielding.md"
   ]
  },
  "LSODE": {
@@ -5605,6 +5635,14 @@
   "wiki": [
    "userguide/molecular_shielding_factors.md"
   ]
+ },
+ "CR_induced_EUV": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": null,
+  "basename": null,
+  "wiki": []
  },
  "HD_shielding": {
   "default": true,
@@ -5845,7 +5883,7 @@
   "wiki": []
  },
  "photorates_version": {
-  "default": 2,
+  "default": 3,
   "unit": null,
   "type": "int",
   "desc": "",
@@ -5861,7 +5899,6 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/star.md",
    "userguide/UV_photorates.md"
   ]
  },
@@ -5871,7 +5908,9 @@
   "type": "bool",
   "desc": null,
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/star.md"
+  ]
  },
  "random_initial_population": {
   "default": false,
@@ -5986,8 +6025,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
-   "userguide/ChemicalDatabases.md"
+   "userguide/Chemical_rates.md"
   ]
  },
  "duty_cycle": {
@@ -6233,7 +6271,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/New-escape-probabilities-for-ProDiMo.md"
+   "userguide/levelpopulations.md"
   ]
  },
  "new_escape_lineflux": {
@@ -6243,7 +6281,7 @@
   "desc": "",
   "basename": null,
   "wiki": [
-   "userguide/New-escape-probabilities-for-ProDiMo.md"
+   "userguide/levelpopulations.md"
   ]
  },
  "new_shielding": {
@@ -6274,7 +6312,8 @@
   "wiki": [
    "userguide/mid-IR-JWST-spectrum.md",
    "userguide/molecular_shielding_factors.md",
-   "userguide/UV_line_shielding.md"
+   "userguide/UV_line_shielding.md",
+   "userguide/UV_photorates.md"
   ]
  },
  "UVphoto_highres": {
@@ -6309,11 +6348,31 @@
    "userguide/Slab-models.md"
   ]
  },
+ "hitran_pseudoNLTE": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": null,
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
+ },
+ "hitran_pseudoNLTE_kv": {
+  "default": 1e-10,
+  "unit": null,
+  "type": "float",
+  "desc": null,
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
+ },
  "OH_nonLTE": {
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": "",
+  "desc": "pseudo-NLTE",
   "basename": null,
   "wiki": []
  },
@@ -6323,7 +6382,9 @@
   "type": "bool",
   "desc": "",
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
  },
  "CO2_nonLTE": {
   "default": false,
@@ -6331,7 +6392,9 @@
   "type": "bool",
   "desc": "",
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
  },
  "HCN_nonLTE": {
   "default": false,
@@ -6339,31 +6402,59 @@
   "type": "bool",
   "desc": "",
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
  },
  "CH3plus_nonLTE": {
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": null,
+  "desc": "non-LTE",
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
+ },
+ "CH4_nonLTE": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": "",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
+ },
+ "NH3_nonLTE": {
+  "default": false,
+  "unit": null,
+  "type": "bool",
+  "desc": "",
+  "basename": null,
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
  },
  "HCN_rovib_Lambda": {
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": null,
+  "desc": "use Lamda for HCN ro-vib",
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
  },
  "CO2_rovib_Lambda": {
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": null,
+  "desc": "use Lamda for CO ro-vib",
   "basename": null,
-  "wiki": []
+  "wiki": [
+   "userguide/mid_IR_lines.md"
+  ]
  },
  "Heat_per_PhotoDiss": {
   "default": 2.0,
@@ -6393,10 +6484,9 @@
   "default": false,
   "unit": null,
   "type": "bool",
-  "desc": null,
+  "desc": "activate additional STAND chemistry",
   "basename": null,
   "wiki": [
-   "userguide/Chemical_rates.md",
    "userguide/STAND2020.md"
   ]
  },
@@ -6528,6 +6618,30 @@
   "default": false,
   "unit": null,
   "type": "bool",
+  "desc": null,
+  "basename": null,
+  "wiki": []
+ },
+ "MdotWind_Msunyr": {
+  "default": 0.0,
+  "unit": null,
+  "type": "float",
+  "desc": null,
+  "basename": null,
+  "wiki": []
+ },
+ "vw1AU_kms": {
+  "default": 15.0,
+  "unit": null,
+  "type": "float",
+  "desc": null,
+  "basename": null,
+  "wiki": []
+ },
+ "wind_delta": {
+  "default": -0.3,
+  "unit": null,
+  "type": "float",
   "desc": null,
   "basename": null,
   "wiki": []
