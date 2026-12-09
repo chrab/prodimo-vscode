@@ -10,7 +10,7 @@ It adds editor support for three file types of the ProDiMo thermo-chemical disk 
 | Language ID    | Files                | Features                                       |
 |----------------|----------------------|------------------------------------------------|
 | `prodimoparam` | `*.in` (`Parameter.in`) | TextMate highlighting, outline, completion, hover |
-| `prodimolinesel` | `LineSelection*.in` | Same as `prodimoparam`, with its own keys; outline per molecule |
+| `prodimolinesel` | `LineSelection*.in`, `LineSelection*.out` | Same as `prodimoparam`, with its own keys (completion without description); outline per molecule |
 | `prodimolog`   | `*prodimo*.log`      | Outline only                                   |
 
 The extension has no commands, settings, or runtime dependencies.

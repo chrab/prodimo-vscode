@@ -3,7 +3,7 @@
   "default": null,
   "unit": null,
   "type": "str",
-  "desc": "Name of a built-in line species (SYS), e.g. CO2_H. Starts the block for this molecule and activates it.",
+  "desc": "Name of a built-in line species (SYS), e.g. CO2_H. Starts the block for this molecule and activates it. Allowed keys for built-in molecules: active, coolant, file, method and the line selection keys; other keys stop ProDiMo.",
   "basename": null,
   "wiki": [
    "userguide/mid_IR_lines.md",
@@ -14,12 +14,22 @@
   "default": null,
   "unit": null,
   "type": "str",
-  "desc": "Name of a custom line species; must end with _C (e.g. C2H6_C). Starts the block for this molecule. Maximum 10 custom molecules.",
+  "desc": "Name of a custom line species, e.g. C2H6_C (_C is appended if missing). Starts the block for this molecule; all keys can be used. Maximum 10 custom molecules.",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md",
    "userguide/Line-spectra-postprocessing.md",
    "userguide/mid_IR_lines.md"
+  ]
+ },
+ "number": {
+  "default": null,
+  "unit": null,
+  "type": "int",
+  "desc": "SYS index, written to LineSelection.out for information. Ignored when the file is read.",
+  "basename": null,
+  "wiki": [
+   "userguide/custom_lines.md"
   ]
  },
  "active": {
@@ -34,7 +44,7 @@
   "default": null,
   "unit": null,
   "type": "str",
-  "desc": "Method for the level populations: LTE, NLTE or pseudoNLTE. HITRAN: LTE (default) or pseudoNLTE. LAMDA: NLTE (default) or LTE.",
+  "desc": "Method for the level populations. HITRAN: LTE or pseudoNLTE. LAMDA: NLTE or LTE. Default from Parameter.in (e.g. LTEpopulation, hitran_pseudoNLTE); custom LAMDA molecules: NLTE.",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md",
@@ -45,7 +55,7 @@
   "default": null,
   "unit": null,
   "type": "bool",
-  "desc": "Use the partition function Q(T) from a .pf file (same name and path as the .par file). Switched on automatically if the .pf file exists.",
+  "desc": "Use the partition function Q(T) from a .pf file (same name and path as the .par file). Switched on automatically if the .pf file exists (custom HITRAN molecules only).",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md"
@@ -55,7 +65,7 @@
   "default": null,
   "unit": null,
   "type": "bool",
-  "desc": "Include the molecule in the heating/cooling balance.",
+  "desc": "Include the molecule in the heating/cooling balance. Built-in molecules: .false. removes it. Custom molecules: default .false. (see also custom_hitran_cooling in Parameter.in).",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md"
@@ -65,7 +75,7 @@
   "default": null,
   "unit": null,
   "type": "int",
-  "desc": "Maximum number of energy levels to use (LAMDA molecules only).",
+  "desc": "Maximum number of energy levels to use (LAMDA molecules only, ignored for HITRAN).",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md"
@@ -110,7 +120,7 @@
   "default": null,
   "unit": null,
   "type": "str",
-  "desc": "Quoted path to the line data file. ./ or ../ is relative to the model directory; no prefix means ProDiMo_datapath.",
+  "desc": "Path to the line data file (quotes optional). ./ or ../ is relative to the model directory; no prefix means ProDiMo_datapath. Required for custom molecules; for built-in LAMDA molecules any LAMDA file can be used.",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md",
@@ -160,10 +170,10 @@
   ]
  },
  "iso": {
-  "default": 1,
+  "default": null,
   "unit": null,
   "type": "int",
-  "desc": "HITRAN isotopologue number in the data file (custom molecules only).",
+  "desc": "HITRAN isotopologue number in the data file (custom HITRAN molecules only). Optional: .par files use 1, HITRAN2024 FITS files the isotopologue of the file.",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md",
@@ -174,7 +184,7 @@
   "default": null,
   "unit": "amu",
   "type": "float",
-  "desc": "Molecular mass; required for custom HITRAN molecules (custom molecules only).",
+  "desc": "Molecular mass (custom molecules only). Required for custom HITRAN molecules with .par files; LAMDA files and HITRAN2024 FITS files contain the mass.",
   "basename": null,
   "wiki": [
    "userguide/custom_lines.md",

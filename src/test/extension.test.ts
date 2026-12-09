@@ -87,7 +87,8 @@ suite('LineSelection.in', () => {
         const range = item.range as vscode.Range;
         assert.strictEqual(range.start.character, text.indexOf('custom_m'));
         assert.strictEqual(range.end.character, text.length);
-        assert.ok(String(item.insertText).startsWith('custom_molecule '));
+        // LineSelection.in: only the key, no description (also at the end of the line)
+        assert.strictEqual(String(item.insertText), 'custom_molecule ');
     });
 
     test('hover on ! mass shows the LineSelection description', async () => {
