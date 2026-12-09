@@ -45,7 +45,8 @@
           "prodimolinesel"
         ],
         "filenamePatterns": [
-          "**/LineSelection*.in"
+          "**/LineSelection*.in",
+          "**/LineSelection*.out"
         ],
         "configuration": "./language-configuration.json"
       },

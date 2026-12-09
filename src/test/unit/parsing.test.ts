@@ -117,6 +117,10 @@ describe('paramCompletionText', () => {
         assert.deepEqual(paramCompletionText('Mstar', MSTAR, '', false),
             { label: ' Mstar', insertText: 'Mstar ' });
     });
+    test('LineSelection.in: no description, also at end of line', () => {
+        assert.deepEqual(paramCompletionText('Mstar', MSTAR, ' ', true, false),
+            { label: ' Mstar', insertText: ' Mstar ' });
+    });
     test('null unit and null description are left out', () => {
         assert.deepEqual(paramCompletionText('flag', NODESC, ' ', true),
             { label: ' flag', insertText: ' flag ' });
@@ -193,6 +197,24 @@ describe('findLineSelectionBlocks', () => {
     });
     test('no blocks in a file without molecules', () => {
         assert.deepEqual(findLineSelectionBlocks(['*** comment', '']), []);
+    });
+    test('LineSelection.out: number lines and default comment lines', () => {
+        const out = [
+            '1                ! number ',
+            'C+               ! name ',
+            '.true.           ! active ',
+            '*** NLTE         ! method (default)',
+            '*** "C+_Lambda_KAMP.dat"    ! file (default)',
+            '---------------------------------------------',
+            '',
+            '100              ! number ',
+            'CH+L_C           ! custom_molecule ',
+            '"./ch+_rovib.dat"    ! file ',
+        ];
+        assert.deepEqual(findLineSelectionBlocks(out).map(b => [b.name, b.key, b.start, b.end]), [
+            ['C+', 'name', 1, 7],
+            ['CH+L_C', 'custom_molecule', 8, 9],
+        ]);
     });
 });
 
@@ -300,7 +322,9 @@ describe('parameter databases', () => {
             const source = fs.readFileSync(fortranFile, 'utf8');
             const start = source.indexOf('subroutine read_line_selection');
             const end = source.indexOf('end subroutine read_line_selection');
-            const fortranKeys = [...source.slice(start, end).matchAll(/INDEX\(line,"! (\w+) "\)/gi)]
+            // the keys are the case labels case ('<key>') of the main loop (number, name,
+            // custom_molecule) and of read_keyword (all block keys)
+            const fortranKeys = [...source.slice(start, end).matchAll(/case \('(\w+)'\)/gi)]
                 .map(m => m[1]);
             assert.deepEqual(Object.keys(readDb('lineselection.json')).sort(), [...new Set(fortranKeys)].sort());
         });

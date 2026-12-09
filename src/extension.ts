@@ -50,7 +50,7 @@ export function activate(context: vscode.ExtensionContext) {
         ),
         vscode.languages.registerCompletionItemProvider(
             { scheme: 'file', language: 'prodimolinesel' },
-            new ParameterNameCompletionProvider(context, 'lineselection.json'),
+            new ParameterNameCompletionProvider(context, 'lineselection.json', false),
             '!', '.'
         ),
         vscode.languages.registerHoverProvider('prodimolinesel', new ParameterHoverProvider(context, 'lineselection.json'))
@@ -85,13 +85,17 @@ function readParamDb(context: vscode.ExtensionContext, dbFile: string): ParamDb 
  */
 class ParameterNameCompletionProvider implements vscode.CompletionItemProvider {
     private paramList: ParamDb;
+    private appendDescription: boolean;
 
     /**
      * @param context - The extension context, used to find the JSON file.
      * @param dbFile - The JSON file with the parameter metadata, relative to the extension root.
+     * @param appendDescription - Append the unit and the description after an inserted name at the
+     *   end of a line (Parameter.in: true, LineSelection.in: false).
      */
-    constructor(context: vscode.ExtensionContext, dbFile: string) {
+    constructor(context: vscode.ExtensionContext, dbFile: string, appendDescription: boolean = true) {
         this.paramList = readParamDb(context, dbFile);
+        this.appendDescription = appendDescription;
     }
 
     provideCompletionItems(
@@ -129,7 +133,8 @@ class ParameterNameCompletionProvider implements vscode.CompletionItemProvider {
 
         const items: vscode.CompletionItem[] = [];
         for (const [name, param] of Object.entries(this.paramList)) {
-            const { label, insertText } = paramCompletionText(name, param, prefix, endOfLine);
+            const { label, insertText } = paramCompletionText(
+                name, param, prefix, endOfLine, this.appendDescription);
             const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Variable);
             item.detail = (param.desc ?? '') + '\n';
             item.documentation = new vscode.MarkdownString(

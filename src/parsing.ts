@@ -131,6 +131,7 @@ export function nameReplaceRange(lineText: string, character: number): NameRepla
  *   after a typed `!`), or `''` (the name replaces a nameReplaceRange()).
  * @param endOfLine - True if nothing follows the inserted name in the line; then the unit and the
  *   description are appended as `[unit]` and `: description`.
+ * @param appendDescription - False: never append the unit and the description (LineSelection.in).
  * @returns The label and the text to insert.
  */
 export function paramCompletionText(
@@ -138,10 +139,11 @@ export function paramCompletionText(
     param: ParamInfo,
     prefix: string,
     endOfLine: boolean,
+    appendDescription: boolean = true,
 ): { label: string; insertText: string } {
     const label = (prefix === '! ' ? '! ' : ' ') + name;
     let insertText = prefix + name + ' ';
-    if (endOfLine) {
+    if (endOfLine && appendDescription) {
         if (param.unit) {
             insertText += '   [' + param.unit + '] ';
         }

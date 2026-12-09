@@ -2,6 +2,12 @@
 
 All notable changes to the "prodimoparam" extension will be documented in this file.
 
+## [Unreleased]
+
+- Change: `LineSelection.in` completion inserts only the key, without the description.
+- Change: Hover texts updated for the new `LineSelection.in` rules of ProDiMo (allowed keys for built-in molecules, optional `iso`/`mass`, `method` also for built-in molecules); new key `number`.
+- Feature: `LineSelection.out` files use the LineSelection.in language mode.
+
 ## [0.4.0] - 01.12.2026
 
 - Feature: Auto-completion, hover tooltips and outline for `LineSelection.in` files.
